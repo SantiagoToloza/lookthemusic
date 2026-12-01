@@ -47,6 +47,20 @@ Primary job: *"Describe my brand in plain language and give me a playlist I can 
 3. As an operator, I can run the whole stack locally with one database and one API key.
 4. As a reviewer, I can run the unit tests without a database or a live model.
 
+### Main user flow
+
+1. The user writes a brand description and clicks **Generate playlist**.
+2. The system extracts musical parameters and shows them as JSON.
+3. The system embeds the description, applies the SQL filters and ranks the remaining tracks by vector distance.
+4. The UI shows the top candidates with their metadata and distance.
+5. The model builds the final playlist; each track shows a score and a justification.
+
+Alternate paths:
+
+- **Empty description:** the UI asks the user to describe the brand first; no model call is made.
+- **No tracks match the filters:** the UI suggests a broader description and stops before generation.
+- **Model, quota or database failure:** the UI shows the error and tries the cached fallback.
+
 ## 5. Functional requirements
 
 | ID | Requirement |
@@ -59,6 +73,23 @@ Primary job: *"Describe my brand in plain language and give me a playlist I can 
 | FR6 | Generate a final playlist with a score (1–10) and a metadata-grounded justification per track. |
 | FR7 | Show the extracted parameters and the retrieved candidates before the final playlist. |
 | FR8 | Fall back to a cached result set when the model or quota fails. |
+
+### Acceptance criteria
+
+| ID | Given / When / Then | Verified by |
+|---|---|---|
+| FR1 | Given an empty input, when the user clicks Generate, then a warning is shown and no model call is made. | Manual |
+| FR2 | Given a model response wrapped in Markdown fences, when parameters are extracted, then the JSON is parsed into a dict that includes the brand description in the prompt. | Unit test |
+| FR2 | Given a response that is not valid JSON, when parameters are extracted, then an error is raised instead of returning partial data. | Unit test |
+| FR3 | Given genres, ranges and decades, when SQL conditions are built, then each filter becomes a named parameter and no user value is concatenated into SQL. | Unit test |
+| FR3 | Given a filter value of `0`, when SQL conditions are built, then the filter is applied, not treated as missing. | Unit test |
+| FR3 | Given no extracted filters, when SQL conditions are built, then no WHERE fragments are produced and the search runs over the full catalog. | Unit test |
+| FR4–FR5 | Given an indexed catalog, when a search runs, then at most 10 tracks are returned, ordered by ascending cosine distance, each with title, artist, genre, BPM, energy, valence and distance. | Manual |
+| FR5 | Given filters that match no rows, when a search runs, then the UI asks for a broader description and skips generation. | Manual |
+| FR6 | Given retrieved candidates, when the playlist is generated, then every track has a score from 1 to 10 and a justification that cites metadata from its row. | Manual review (evaluation harness planned) |
+| FR7 | Given a successful request, when results render, then extracted parameters and candidates appear before the final playlist. | Manual |
+| FR8 | Given a model or quota failure and a description that contains a cached key, when the request fails, then the cached playlist is shown. | Manual |
+| FR8 | Given a failure and no matching cached key, when the request fails, then the UI shows an explicit "no cached fallback" message instead of an empty screen. | Manual |
 
 ## 6. Non-functional requirements
 
