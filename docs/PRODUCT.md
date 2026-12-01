@@ -158,7 +158,7 @@ A small golden set of 20–30 brand descriptions, each with 5–10 human-approve
 
 The first release used a pure vector search over a ChromaDB collection, with OpenAI embeddings and a DeepSeek generation model. After the first release:
 
-1. **Hybrid retrieval.** Pure vector search returned plausible but noisy neighbours. The pipeline now extracts deterministic parameters first, applies SQL filters, and uses pgvector only to rank the surviving rows.
+1. **Hybrid retrieval.** Pure vector search returned plausible but noisy neighbours. In a test with a café owner, a description of a daytime coffee shop produced a playlist that included a metal track. The pipeline now extracts deterministic parameters first, applies SQL filters, and uses pgvector only to rank the surviving rows.
 2. **Provider consolidation.** The stack moved to PostgreSQL + pgvector and Gemini for both embeddings and generation, reducing the number of providers and making the index persistent.
 3. **Failure handling.** A cached fallback keeps the demo usable when the model or quota fails.
 4. **Deployment.** Docker packaging and a deployment configuration replaced the ad-hoc local run.
