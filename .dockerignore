@@ -1,0 +1,11 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+embedding_cache*.json
+songs_2k.csv
+.git/
+.github/
+tests/
+docs/
+*.md
