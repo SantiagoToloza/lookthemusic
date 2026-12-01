@@ -109,9 +109,12 @@ Open `http://localhost:8501`.
 
 ### Docker
 
+The container runs the UI. Indexing reads `songs_2k.csv` from the project directory, so run the data and index steps on the host against the Docker database, then start the app container:
+
 ```bash
 docker compose up -d db
-docker compose run --rm app python index.py
+python data.py
+python index.py      # .env must point PG_HOST to localhost here
 docker compose up app
 ```
 
@@ -163,7 +166,7 @@ I designed and built this MVP end to end:
 
 ## Limitations
 
-- The public repo ships a 200-track demo subset; the full catalog needs a larger indexing run.
+- `index.py` caps indexing at 200 tracks by default; the full catalog needs a larger indexing run.
 - No audio previews (requires the Spotify API).
 - No evaluation harness yet; the next step is a golden set of brand descriptions with human acceptance scores.
 - The pipeline is a chain of LLM calls, not a tool-calling agent. The roadmap is to expose `search_songs`, `filter_songs` and `create_playlist` as tools.
