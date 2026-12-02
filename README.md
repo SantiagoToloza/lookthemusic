@@ -21,23 +21,27 @@ Commercial spaces need music that matches their brand. Today that is usually sol
 5. **Gemini generates the final playlist**, with a score and a justification grounded in the actual track metadata.
 6. If the model call fails or the quota is exhausted, a **cached fallback** keeps the demo usable.
 
-```
-Brand description
-      │
-      ▼
-Gemini: structured parameter extraction
-      │
-      ▼
-SQL pre-filter (genre, energy, BPM, valence, acousticness, danceability, decade)
-      │
-      ▼
-pgvector: cosine similarity on the filtered subset (top 10)
-      │
-      ▼
-Gemini: playlist + score + justification per track
-      │
-      ▼
-Streamlit UI
+```mermaid
+flowchart TD
+    subgraph offline["Offline: build the catalog"]
+        K["Kaggle Spotify dataset"] --> D["data.py<br/>clean + text description"]
+        D --> CSV["songs_2k.csv"]
+        CSV --> I["index.py<br/>Gemini embeddings + local cache"]
+        I --> PG[("PostgreSQL + pgvector<br/>songs table")]
+    end
+
+    subgraph online["Online: one request"]
+        U["Streamlit UI<br/>business description"] --> X["Gemini: extract parameters<br/>genres, BPM, energy, valence, decades"]
+        X --> F["core.build_hybrid_conditions<br/>SQL WHERE with named params"]
+        U --> E["Gemini: embed description"]
+        F --> S["Hybrid search<br/>SQL filter, then cosine distance, top 10"]
+        E --> S
+        S --> G["Gemini: playlist<br/>score + metadata-grounded reason"]
+        G --> R["Streamlit UI<br/>parameters, candidates, playlist"]
+        U -. "model, quota or DB error" .-> FB["Cached fallback results"]
+    end
+
+    PG --> S
 ```
 
 ## Stack

@@ -101,16 +101,29 @@ Alternate paths:
 
 ## 7. Architecture
 
-```
-Streamlit UI
-   │
-   ├── core.extract_params() ──► Gemini (structured JSON)
-   │
-   ├── core.build_hybrid_conditions() ──► SQL WHERE fragments
-   │
-   ├── pgvector: embedding <=> query_embedding
-   │
-   └── generate_playlist() ──► Gemini (JSON playlist + justifications)
+The system is a modular monolith: one Streamlit app runs the request pipeline. Pure logic (prompt parsing, SQL condition building, text descriptions) lives in `core.py` and is unit-tested without a database or a live model; `app.py` owns the I/O.
+
+```mermaid
+sequenceDiagram
+    actor U as User
+    participant UI as Streamlit UI
+    participant C as core.py
+    participant LLM as Gemini
+    participant DB as PostgreSQL + pgvector
+
+    U->>UI: Business description
+    UI->>LLM: Extract parameters, temperature 0.1
+    LLM-->>UI: JSON with genres, BPM, energy, valence, decades
+    UI->>C: build_hybrid_conditions(params)
+    C-->>UI: SQL WHERE fragments + named params
+    UI->>LLM: Embed description
+    LLM-->>UI: 3072-dim vector
+    UI->>DB: Filter by params, order by cosine distance, limit 10
+    DB-->>UI: Candidate tracks + metadata
+    UI->>LLM: Candidates + params, temperature 0.7
+    LLM-->>UI: Playlist with score and reason per track
+    UI-->>U: Parameters, candidates, final playlist
+    Note over UI: On a model, quota or DB error, show cached fallback results
 ```
 
 ### Data model
