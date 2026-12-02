@@ -130,10 +130,10 @@ class FakeClient:
 def test_extract_params_parses_fenced_json_and_sends_brand_description():
     client = FakeClient('```json\n{"genres": ["pop"]}\n```')
 
-    params = extract_params(client, "cafetería minimalista en Palermo")
+    params = extract_params(client, "minimalist coffee shop in Palermo")
 
     assert params == {"genres": ["pop"]}
-    assert "cafetería minimalista en Palermo" in client.models.kwargs["contents"]
+    assert "minimalist coffee shop in Palermo" in client.models.kwargs["contents"]
     assert client.models.kwargs["config"] == {"temperature": 0.1}
 
 

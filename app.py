@@ -166,17 +166,17 @@ def generate_playlist(client: genai.Client, brand_description: str, params: dict
 
 # ── Cached fallback results ────────────────────────────────────────────────
 FALLBACK_RESULTS = {
-    "cafetería tranquila": [
-        {"song": "Take Five", "artist": "Dave Brubeck", "reason": "BPM 85 y energy 0.3 → ritmo pausado ideal para café. Jazz clásico con saxo suave.", "score": 9},
-        {"song": "What a Wonderful World", "artist": "Louis Armstrong", "reason": "BPM 72 y valence 0.8 → nostalgia positiva. Voz cálida y arreglos orquestales suaves.", "score": 9},
+    "quiet coffee shop": [
+        {"song": "Take Five", "artist": "Dave Brubeck", "reason": "BPM 85 and energy 0.3 → a slow pace that suits a coffee shop. Classic jazz with a soft saxophone.", "score": 9},
+        {"song": "What a Wonderful World", "artist": "Louis Armstrong", "reason": "BPM 72 and valence 0.8 → warm nostalgia. A gentle voice with soft orchestral arrangements.", "score": 9},
     ],
-    "tienda joven y moderna": [
-        {"song": "Blinding Lights", "artist": "The Weeknd", "reason": "BPM 171 y energy 0.8 → ritmo enérgico y moderno. Synthwave con gancho pop.", "score": 8},
-        {"song": "Levitating", "artist": "Dua Lipa", "reason": "BPM 103 y danceability 0.9 → bailable y fresco. Pop disco contemporáneo.", "score": 9},
+    "young modern store": [
+        {"song": "Blinding Lights", "artist": "The Weeknd", "reason": "BPM 171 and energy 0.8 → an energetic, modern pace. Synthwave with a pop hook.", "score": 8},
+        {"song": "Levitating", "artist": "Dua Lipa", "reason": "BPM 103 and danceability 0.9 → fresh and danceable. Contemporary disco pop.", "score": 9},
     ],
-    "hotel boutique elegante": [
-        {"song": "Fly Me to the Moon", "artist": "Frank Sinatra", "reason": "BPM 120 y valence 0.6 → estándar atemporal con clase. Ideal para lobby sofisticado.", "score": 9},
-        {"song": "The Girl from Ipanema", "artist": "Stan Getz & João Gilberto", "reason": "BPM 130 y acousticness 0.7 → bossa nova acústica, elegante y despreocupada.", "score": 9},
+    "elegant boutique hotel": [
+        {"song": "Fly Me to the Moon", "artist": "Frank Sinatra", "reason": "BPM 120 and valence 0.6 → a timeless, classy standard. Fits a refined lobby.", "score": 9},
+        {"song": "The Girl from Ipanema", "artist": "Stan Getz & João Gilberto", "reason": "BPM 130 and acousticness 0.7 → acoustic bossa nova, elegant and relaxed.", "score": 9},
     ],
 }
 
@@ -185,64 +185,64 @@ FALLBACK_RESULTS = {
 def main():
     st.title("🎵 LookTheMusic")
     st.markdown(
-        "Describí tu marca en lenguaje natural → el sistema te arma una playlist "
-        "curada con justificación por canción, usando **RAG híbrido** "
-        "(filtros SQL + búsqueda vectorial en PostgreSQL + pgvector + Gemini)."
+        "Describe your business in plain language → get a curated playlist "
+        "with a justification for every track, powered by **hybrid RAG** "
+        "(SQL filters + vector search in PostgreSQL + pgvector + Gemini)."
     )
 
     # Input
     brand_description = st.text_area(
-        "Describí tu marca",
-        placeholder="Ej: cafetería moderna y minimalista en Palermo, público 25-40, ambiente relajado...",
+        "Describe your business",
+        placeholder="e.g. modern, minimalist coffee shop, customers aged 25-40, relaxed daytime atmosphere...",
         height=100,
     )
 
     col1, col2 = st.columns([1, 3])
     with col1:
-        generate = st.button("🎧 Generar Playlist", type="primary", use_container_width=True)
+        generate = st.button("🎧 Generate playlist", type="primary", use_container_width=True)
 
     if generate and brand_description:
-        with st.spinner("🔍 Extrayendo parámetros musicales..."):
+        with st.spinner("🔍 Extracting musical parameters..."):
             try:
                 gemini_client = get_gemini_client()
                 conn = get_db()
 
                 # Step 1: Extract structured params
                 params = extract_params(gemini_client, brand_description)
-                st.subheader("📊 Parámetros extraídos")
+                st.subheader("📊 Extracted parameters")
                 st.json(params)
 
                 # Step 2: Embed the brand description
                 query_embedding = get_embedding(gemini_client, brand_description)
 
                 # Step 3: Hybrid search
-                with st.spinner("🎵 Buscando canciones (SQL + vector search)..."):
+                with st.spinner("🎵 Searching tracks (SQL + vector search)..."):
                     results = hybrid_search(conn, params, query_embedding, top_k=10)
 
                 if not results:
-                    st.warning("No se encontraron canciones con esos filtros. Probá una descripción más amplia.")
+                    st.warning("No tracks match these filters. Try a broader description.")
                     return
 
-                st.subheader(f"🔍 Top {len(results)} canciones recuperadas")
+                st.subheader(f"🔍 Top {len(results)} retrieved tracks")
                 df_results = pd.DataFrame([
                     {
-                        "Canción": r["title"],
-                        "Artista": r["artist"],
-                        "Género": r["genre"],
+                        "Track": r["title"],
+                        "Artist": r["artist"],
+                        "Genre": r["genre"],
                         "BPM": r["bpm"],
                         "Energy": r["energy"],
                         "Valence": r["valence"],
-                        "Distancia": f"{r['distance']:.3f}",
+                        "Distance": f"{r['distance']:.3f}",
                     }
                     for r in results
                 ])
                 st.dataframe(df_results, use_container_width=True, hide_index=True)
 
                 # Step 4: Generate playlist
-                with st.spinner("🤖 Generando playlist con justificaciones..."):
+                with st.spinner("🤖 Generating playlist with justifications..."):
                     playlist = generate_playlist(gemini_client, brand_description, params, results)
 
-                st.subheader("🎧 Playlist Final")
+                st.subheader("🎧 Final playlist")
                 for i, track in enumerate(playlist, 1):
                     with st.container():
                         score_color = (
@@ -254,16 +254,16 @@ def main():
                             f"**{i}. {track.get('song', '?')}** — *{track.get('artist', '?')}*  "
                             f":{score_color}[Score: {track.get('score', '?')}/10]"
                         )
-                        st.caption(track.get("reason", "Sin justificación disponible."))
+                        st.caption(track.get("reason", "No justification available."))
                         st.divider()
 
             except Exception as e:
                 st.error(f"Error: {e}")
                 # Fallback
-                st.info("Intentando fallback cacheado...")
+                st.info("Trying the cached fallback...")
                 for key, cached in FALLBACK_RESULTS.items():
                     if key.lower() in brand_description.lower():
-                        st.subheader(f"📦 Resultados cacheados (fallback)")
+                        st.subheader("📦 Cached results (fallback)")
                         for i, track in enumerate(cached, 1):
                             st.markdown(
                                 f"**{i}. {track['song']}** — *{track['artist']}*  "
@@ -272,10 +272,10 @@ def main():
                             st.caption(track["reason"])
                         break
                 else:
-                    st.warning("No hay fallback cacheado para esta query.")
+                    st.warning("No cached fallback for this description.")
 
     elif generate and not brand_description:
-        st.warning("Describí tu marca primero.")
+        st.warning("Describe your business first.")
 
 
 if __name__ == "__main__":

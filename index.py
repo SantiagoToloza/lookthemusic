@@ -141,9 +141,9 @@ def main():
 
     print("📖 Reading songs_2k.csv...")
     df = pd.read_csv("songs_2k.csv")
-    df = df.head(200)  # Solo 200 tracks para demo rápida
+    df = df.head(200)  # Demo cap to stay within the free Gemini quota
     total = len(df)
-    print(f"   {total} tracks loaded (subset de 200 para demo)")
+    print(f"   {total} tracks loaded (200-track demo subset)")
 
     cache = load_cache()
     print(f"   {len(cache)} embeddings cached")
