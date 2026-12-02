@@ -2,7 +2,7 @@ services:
   db:
     image: pgvector/pgvector:pg18
     environment:
-      POSTGRES_DB: ${PG_DATABASE:-brandplaylist}
+      POSTGRES_DB: ${PG_DATABASE:-lookthemusic}
       POSTGRES_USER: ${PG_USER:-postgres}
       POSTGRES_PASSWORD: ${PG_PASSWORD:?set PG_PASSWORD in .env}
     ports:
@@ -10,7 +10,7 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${PG_USER:-postgres} -d ${PG_DATABASE:-brandplaylist}"]
+      test: ["CMD-SHELL", "pg_isready -U ${PG_USER:-postgres} -d ${PG_DATABASE:-lookthemusic}"]
       interval: 5s
       timeout: 5s
       retries: 10

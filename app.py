@@ -1,5 +1,5 @@
 """
-app.py — Brand→Playlist RAG: Streamlit UI + hybrid RAG pipeline.
+app.py — LookTheMusic: Streamlit UI + hybrid RAG pipeline.
 
 Flow:
 1. User describes a brand in natural language
@@ -32,7 +32,7 @@ load_dotenv()
 
 # ── Page config ────────────────────────────────────────────────────────────
 st.set_page_config(
-    page_title="Brand→Playlist RAG",
+    page_title="LookTheMusic",
     page_icon="🎵",
     layout="wide",
 )
@@ -183,7 +183,7 @@ FALLBACK_RESULTS = {
 
 # ── UI ──────────────────────────────────────────────────────────────────────
 def main():
-    st.title("🎵 Brand→Playlist RAG")
+    st.title("🎵 LookTheMusic")
     st.markdown(
         "Describí tu marca en lenguaje natural → el sistema te arma una playlist "
         "curada con justificación por canción, usando **RAG híbrido** "

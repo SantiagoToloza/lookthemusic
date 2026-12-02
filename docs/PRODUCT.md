@@ -1,11 +1,11 @@
-# Brand→Playlist RAG — Product Requirements
+# LookTheMusic — Product Requirements
 
 | | |
 |---|---|
 | Author | Santiago Toloza |
 | Status | MVP / public sanitized version |
-| Product | Brand→Playlist RAG |
-| Code | https://github.com/SantiagoToloza/brand-playlist-rag |
+| Product | LookTheMusic |
+| Code | https://github.com/SantiagoToloza/lookthemusic |
 
 ## 1. Problem
 

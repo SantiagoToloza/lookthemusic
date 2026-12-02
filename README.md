@@ -1,4 +1,4 @@
-# Brand→Playlist RAG
+# LookTheMusic
 
 Turn a plain-language brand description into a curated playlist, with a data-backed reason for every track.
 
